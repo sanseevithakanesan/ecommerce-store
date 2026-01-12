@@ -111,6 +111,7 @@ type revenueChartData = {
       ]);
 
       const ordersData = await ordersRes.json();
+     
       setRecentOrders(ordersData.orders);
 
       const [dashboardRes,sales,revenue] = await Promise.all([
@@ -349,24 +350,25 @@ type revenueChartData = {
                     </tr>
                   </thead>
                   <tbody>
+                    {/* <tr>{recentOrders}</tr> */}
                     {recentOrders.map((order) => (
-                      <tr key={order.id}>
+                      <tr key={order.order_id}>
                         <td>
                           <a 
-                            href={`/admin/orders/${order.id}`}
+                            href={`/admin/orders/${order.order_id}`}
                             className="text-decoration-none"
                           >
                             {order.order_number}
                           </a>
                         </td>
-                        <td>{order.name}</td>
-                        <td>₹{order.total}</td>
+                        <td>{order.user.name}</td>
+                        <td>₹{order.order_total}</td>
                         <td>
                           <span className={`badge bg-${getStatusColor(order.status)}`}>
-                            {order.status}
+                            {order.order_status}
                           </span>
                         </td>
-                        <td>{new Date(order.created_at).toLocaleDateString()}</td>
+                        <td>{new Date(order.order_created_at).toLocaleDateString()}</td>
                       </tr>
                     ))}
                   </tbody>
@@ -414,7 +416,7 @@ type revenueChartData = {
 }
 
 function getStatusColor(status: string): string {
-  switch (status.toLowerCase()) {
+  switch (status?.toLowerCase()) {
     case 'pending':
       return 'warning';
     case 'processing':

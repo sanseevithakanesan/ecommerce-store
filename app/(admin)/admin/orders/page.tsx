@@ -5,26 +5,45 @@ import Link from 'next/link';
 import { DecimationOptions } from 'chart.js';
 
 // Type definition
-interface Order {
-  id: number;
-  order_number: string;
+
+interface User {
   name: string;
   email: string;
-  total: number;
-  status: 'pending' | 'processing' | 'shipped' | 'delivered' | 'cancelled';
-  payment_status: 'pending' | 'paid' | 'failed' | 'refunded';
+  avatar?: string;
+}
+
+interface address{
+  addressLine1:string,
+  addressLine2:string,
+  city:string,
+  country:string,
+  postal_code:string,
+  state:string
+}
+
+interface Order {
+  order_id: number;
+  order_number: string;
+  order_payment_method:string,
+  order_total: number;
+  order_status: 'pending' | 'processing' | 'shipped' | 'delivered' | 'cancelled';
+  order_payment_status: 'pending' | 'paid' | 'failed' | 'refunded';
   payment_method: string;
   created_at: string;
+  order_created_at:string,
   items: OrderItem[];
+  user: User,
+  address:address,
   shipping_address: String;
 }
 
 interface OrderItem {
   id: number;
-  product_title: string;
+  title: string;
   quantity: number;
-  price: number;
+  price: DecimationOptions;
   subtotal: DecimationOptions;
+  image?: string;
 }
 
 interface Address {
@@ -212,15 +231,15 @@ export default function OrdersPage() {
   const filteredOrders = orders.filter(order => {
     const matchesSearch = 
       order.order_number.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      order.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      order.email.toLowerCase().includes(searchTerm.toLowerCase());
+      order.user.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      order.user.email.toLowerCase().includes(searchTerm.toLowerCase());
     
-    const matchesStatus = statusFilter === 'all' || order.status === statusFilter;
+    const matchesStatus = statusFilter === 'all' || order.order_status === statusFilter;
     
     // Date filtering logic (simplified)
     let matchesDate = true;
     if (dateFilter !== 'all') {
-      const orderDate = new Date(order.created_at);
+      const orderDate = new Date(order.order_created_at);
       const now = new Date();
       
       if (dateFilter === 'today') {
@@ -246,10 +265,10 @@ export default function OrdersPage() {
   // Calculate stats
   const stats = {
     totalOrders: orders.length,
-    totalRevenue: orders.reduce((sum, order) => sum + order.total, 0),
-    pendingOrders: orders.filter(order => order.status === 'pending').length,
+    totalRevenue: orders.reduce((sum, order) => sum + Number(order.order_total), 0),
+    pendingOrders: orders.filter(order => order.order_status === 'pending').length,
     todayOrders: orders.filter(order => {
-      const orderDate = new Date(order.created_at).toDateString();
+      const orderDate = new Date(order.order_created_at).toDateString();
       const today = new Date().toDateString();
       return orderDate === today;
     }).length,
@@ -275,21 +294,22 @@ export default function OrdersPage() {
   };
 
   // Update order status
-  const updateOrderStatus = (orderId: number, newStatus: Order['status']) => {
+  const updateOrderStatus = (orderId: number, newStatus: Order['order_status']) => {
     setOrders(orders.map(order => 
-      order.id === orderId ? { ...order, status: newStatus } : order
+      order.order_id === orderId ? { ...order, status: newStatus } : order
     ));
   };
 
   // Update payment status
-  const updatePaymentStatus = (orderId: number, newStatus: Order['payment_status']) => {
+  const updatePaymentStatus = (orderId: number, newStatus: Order['order_payment_status']) => {
     setOrders(orders.map(order => 
-      order.id === orderId ? { ...order, payment_status: newStatus } : order
+      order.order_id === orderId ? { ...order, payment_status: newStatus } : order
     ));
   };
 
   // View order details
   const viewOrderDetails = (order: Order) => {
+    console.log('vieworder',order)
     setSelectedOrder(order);
     setShowOrderModal(true);
   };
@@ -476,30 +496,30 @@ export default function OrdersPage() {
               <tbody>
                 {currentOrders.length > 0 ? (
                   currentOrders.map((order) => {
-                    const statusOption = statusOptions.find(opt => opt.value === order.status);
-                    const paymentOption = paymentStatusOptions.find(opt => opt.value === order.payment_status);
-                    
+                    const statusOption = statusOptions.find(opt => opt.value === order.order_status);
+                    const paymentOption = paymentStatusOptions.find(opt => opt.value === order.order_payment_status);
+                    console.log('paymentOption',order)
                     return (
-                      <tr key={order.id}>
+                      <tr key={order.order_id}>
                         <td>
                           <div className="fw-semibold">{order.order_number}</div>
-                          <small className="text-muted">ID: #{order.id}</small>
+                          <small className="text-muted">ID: #{order.order_id}</small>
                         </td>
                         <td>
-                          <div className="fw-medium">{order.name}</div>
-                          <small className="text-muted">{order.email}</small>
+                          <div className="fw-medium">{order.user.name}</div>
+                          <small className="text-muted">{order.user.email}</small>
                         </td>
                         <td className="text-muted">
-                          {formatDate(order.created_at)}
+                          {formatDate(order.order_created_at)}
                         </td>
                         <td className="fw-semibold">
-                          {formatCurrency(order.total)}
+                          {formatCurrency(order.order_total)}
                         </td>
                         <td>
                           <select
                             className={`form-select form-select-sm ${statusOption?.badgeClass.replace('bg-', 'border-')}`}
-                            value={order.status}
-                            onChange={(e) => updateOrderStatus(order.id, e.target.value as Order['status'])}
+                            value={order.order_status}
+                            onChange={(e) => updateOrderStatus(order.order_id, e.target.value as Order['order_status'])}
                             style={{ width: 'auto' }}
                           >
                             {statusOptions.slice(1).map(option => (
@@ -510,8 +530,9 @@ export default function OrdersPage() {
                           </select>
                         </td>
                         <td>
-                          <span className={`badge ${paymentOption?.badgeClass}`}>
-                            {paymentOption?.label}
+             
+                          <span className="text-dark small">
+                            {order.order_payment_status}
                           </span>
                         </td>
                         <td className="text-center">
@@ -612,32 +633,32 @@ export default function OrdersPage() {
                 ></button>
               </div>
               <div className="modal-body">
-                {/* Order Header */}
+          
                 <div className="row mb-4">
                   <div className="col-md-6">
                     <h6>Customer Information</h6>
                     <p className="mb-1">
-                      <strong>Name:</strong> {selectedOrder.name}
+                      <strong>Name:</strong> {selectedOrder.user.name}
                     </p>
                     <p className="mb-1">
-                      <strong>Email:</strong> {selectedOrder.email}
+                      <strong>Email:</strong> {selectedOrder.user.email}
                     </p>
                     <p className="mb-0">
-                      <strong>Order Date:</strong> {formatDate(selectedOrder.created_at)}
+                      <strong>Order Date:</strong> {formatDate(selectedOrder.order_created_at)}
                     </p>
                   </div>
                   <div className="col-md-6">
                     <h6>Order Summary</h6>
                     <p className="mb-1">
-                      <strong>Order Total:</strong> {formatCurrency(selectedOrder.total)}
+                      <strong>Order Total:</strong> {formatCurrency(selectedOrder.order_total)}
                     </p>
                     <p className="mb-1">
-                      <strong>Payment Method:</strong> {selectedOrder.payment_method}
+                      <strong>Payment Method:</strong> {selectedOrder.order_payment_method}
                     </p>
                     <p className="mb-0">
                       <strong>Payment Status:</strong>{' '}
-                      <span className={`badge ${paymentStatusOptions.find(p => p.value === selectedOrder.payment_status)?.badgeClass}`}>
-                        {selectedOrder.payment_status.toUpperCase()}
+                      <span className={`badge ${paymentStatusOptions.find(p => p.value === selectedOrder.order_payment_status)?.badgeClass}`}>
+                        {selectedOrder?.order_payment_status?.toUpperCase()}
                       </span>
                     </p>
                   </div>
@@ -649,7 +670,10 @@ export default function OrdersPage() {
                     <h6 className="mb-0">Shipping Address</h6>
                   </div>
                   <div className="card-body">
-                    <p className="mb-1">{selectedOrder.shipping_address}</p>
+                    <p className="mb-1">{selectedOrder.address.addressLine1}</p>
+                    <p className="mb-1">{selectedOrder.address.addressLine2}</p>
+                    <p className="mb-1">{selectedOrder.address.city}</p>
+                    <p className="mb-1">{selectedOrder.address.state}</p>
                   </div>
                 </div>
 
@@ -667,38 +691,40 @@ export default function OrdersPage() {
                             <th className="text-center">Quantity</th>
                             <th className="text-end">Price</th>
                             <th className="text-end">Total</th>
+                            <th className="text-end">Image</th>
                           </tr>
                         </thead>
                         <tbody>
                           {selectedOrder.items.map((item) => (
                             <tr key={item.id}>
-                              <td>{item.product_title}</td>
+                              <td>{item.title}</td>
                               <td className="text-center">{item.quantity}</td>
                               <td className="text-end">{formatCurrency(item.price)}</td>
                               <td className="text-end">{formatCurrency(item.subtotal)}</td>
+                              <td className="text-end">
+                                <img
+                                  src={item.image || "/placeholder.png"}
+                                  alt={item.title}
+                                  style={{
+                                    width: "50px",
+                                    height: "50px",
+                                    objectFit: "cover",
+                                    borderRadius: "6px"
+                                  }}
+                                  className="h-12 w-12 object-cover rounded"
+                                />
+                              </td>
+                              
                             </tr>
                           ))}
-                          <tr className="table-light">
-                            <td colSpan={3} className="text-end fw-semibold">Subtotal:</td>
-                            <td className="text-end fw-semibold">
-                              {formatCurrency(selectedOrder.items.reduce((sum, item) => sum + item.subtotal, 0))}
-                            </td>
-                          </tr>
-                          <tr className="table-light">
-                            <td colSpan={3} className="text-end fw-semibold">Shipping:</td>
-                            <td className="text-end fw-semibold">{formatCurrency(0)}</td>
-                          </tr>
-                          <tr className="table-light">
-                            <td colSpan={3} className="text-end fw-semibold">Total:</td>
-                            <td className="text-end fw-semibold">{formatCurrency(selectedOrder.total)}</td>
-                          </tr>
+                     
                         </tbody>
                       </table>
                     </div>
                   </div>
                 </div>
               </div>
-              <div className="modal-footer">
+              {/* <div className="modal-footer">
                 <button
                   type="button"
                   className="btn btn-secondary"
@@ -714,7 +740,7 @@ export default function OrdersPage() {
                   <i className="bi bi-printer me-2"></i>
                   Print Invoice
                 </button>
-              </div>
+              </div> */}
             </div>
           </div>
         </div>

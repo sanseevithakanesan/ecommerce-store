@@ -45,6 +45,7 @@ export default function ProductsPage() {
 
       const response = await fetch(`/api/products?${queryParams}`);
       const data = await response.json();
+      console.log('data is',data)
       
       setProducts(data.products || []);
       setTotalPages(data.totalPages || 1);

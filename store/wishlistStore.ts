@@ -8,6 +8,7 @@ interface WishlistItem {
   discount: number;
   image: string;
   slug: string;
+  stock:number;
 }
 
 interface WishlistStore {
@@ -19,9 +20,11 @@ interface WishlistStore {
 }
 
 export const useWishlistStore = create<WishlistStore>()(
+
   persist(
     (set, get) => ({
       items: [],
+     
       
       addItem: (item) => {
         set((state) => {
@@ -55,4 +58,5 @@ export const useWishlistStore = create<WishlistStore>()(
       name: 'wishlist-storage',
     }
   )
+ 
 );

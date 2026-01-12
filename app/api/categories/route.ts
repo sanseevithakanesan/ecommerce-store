@@ -27,7 +27,7 @@ export async function GET(request: NextRequest) {
 export async function POST(request: NextRequest) {
   try {
     const body = await request.json();
-    const { name, slug, description, parent_id } = body;
+    const { name, slug, description, parentId } = body;
 
     if (!name || !slug) {
       return NextResponse.json(
@@ -39,7 +39,7 @@ export async function POST(request: NextRequest) {
     const result = await query<any>(
       `INSERT INTO categories (name, slug, description, parent_id) 
        VALUES (?, ?, ?, ?)`,
-      [name, slug, description, parent_id]
+      [name, slug, description, parentId]
     );
 
     return NextResponse.json(
@@ -86,7 +86,7 @@ export async function PUT(
     const name = body.name;
     const slug = body.slug;
     const description =  body.description;
-    const parent_id = body.parent_id;
+    const parent_id = body.parentId;
     const id = body.id;
 
     console.log('name',name)

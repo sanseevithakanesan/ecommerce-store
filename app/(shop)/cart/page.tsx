@@ -67,6 +67,7 @@ export default function CartPage() {
   }, []);
 
   const handleUpdateQuantity = (id: number, quantity: number) => {
+    console.log('quantity',quantity)
     if (quantity < 1) {
       removeItem(id);
       toast.success('Item removed from cart');
@@ -105,6 +106,7 @@ export default function CartPage() {
   const finalShipping = subtotal >= freeShippingLimit ? 0 : shippingCharge;
   const grandTotal = subtotal - totalDiscount + tax + finalShipping;
 
+  console.log('items',items)
   if (!isClient) {
     return (
       <div className="container py-5">
@@ -160,7 +162,9 @@ export default function CartPage() {
                       return (
                         <tr key={item.id}>
                           <td>
+                             
                             <div className="d-flex align-items-center">
+                         
                               <div className="position-relative" style={{ width: '80px', height: '80px' }}>
                                 {safeImageUrl.startsWith('http') ? (
                                   <img

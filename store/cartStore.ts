@@ -30,6 +30,7 @@ export const useCartStore = create<CartStore>()(
       items: [],
       
       addItem: (item) => {
+        console.log('cartstore',item)
         set((state) => {
           const existingItem = state.items.find((i) => i.id === item.id);
           

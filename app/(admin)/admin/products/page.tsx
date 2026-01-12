@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 
 // Database Product Type
 interface Product {
@@ -24,10 +25,11 @@ interface Product {
   created_at: string;
   updated_at: string;
   image_url?: string;
-  images?: string[];
+  images?: string;
 }
 
 export default function ProductsPage() {
+   const router = useRouter();
   // States
   const [products, setProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
@@ -41,12 +43,15 @@ export default function ProductsPage() {
   
   // Pagination
   const [currentPage, setCurrentPage] = useState(1);
-  const [itemsPerPage] = useState(10);
+  const [itemsPerPage] = useState(3);
   
   // Delete modal
   const [showDeleteModal, setShowDeleteModal] = useState(false);
   const [productToDelete, setProductToDelete] = useState<Product | null>(null);
   const [deleting, setDeleting] = useState(false);
+  
+
+
 
   // Fetch products from database
   const fetchProducts = async () => {
@@ -68,16 +73,13 @@ export default function ProductsPage() {
     }
   };
 
-  useEffect(() => {
-    fetchProducts();
-  }, []);
 
   // Filter products
   const filteredProducts = products.filter(product => {
     const matchesSearch = 
-      product.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      product.sku.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      product.description.toLowerCase().includes(searchTerm.toLowerCase());
+      product.title?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      product.sku?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      product.description?.toLowerCase().includes(searchTerm.toLowerCase());
     
     const matchesCategory = categoryFilter === 'all' || product.category_name === categoryFilter;
     
@@ -96,16 +98,20 @@ export default function ProductsPage() {
     return matchesSearch && matchesCategory && matchesStatus && matchesPrice;
   });
 
+  useEffect(() => {
+    fetchProducts();
+  }, [filteredProducts.length]);
+
+
   // Pagination
   const totalPages = Math.ceil(filteredProducts.length / itemsPerPage);
+
   const startIndex = (currentPage - 1) * itemsPerPage;
   const endIndex = startIndex + itemsPerPage;
   const currentProducts = filteredProducts.slice(startIndex, endIndex);
-
-  // Get unique categories
   const categories = ['all', ...new Set(products.map(p => p.category_name).filter(Boolean))];
 
-  // Calculate stats
+
   const stats = {
     totalProducts: products.length,
     activeProducts: products.filter(p => p.is_active).length,
@@ -114,10 +120,9 @@ export default function ProductsPage() {
     totalValue: products.reduce((sum, p) => sum + (p.stock_quantity * p.cost_price), 0),
   };
 
-  // Handle delete product
+
   const handleDelete = async () => {
     if (!productToDelete) return;
-    
     setDeleting(true);
     
     try {
@@ -128,10 +133,16 @@ export default function ProductsPage() {
       });
       
       if (response.ok) {
-        await fetchProducts();
-        setShowDeleteModal(false);
-        setProductToDelete(null);
-        alert('Product deleted successfully!');
+      setShowDeleteModal(false);
+      setProductToDelete(null);
+      await fetchProducts();
+      const updatedTotal = currentProducts.length - 1;
+      const totalPages = Math.ceil(updatedTotal / itemsPerPage);
+      if (currentPage > totalPages) {
+       setCurrentPage(totalPages === 0 ? 1 : totalPages);
+      }
+        
+
       } else {
         const errorData = await response.json();
         alert(errorData.error || 'Failed to delete product');
@@ -204,74 +215,74 @@ export default function ProductsPage() {
   };
 
   // Mock data fallback
-  const getMockProducts = (): Product[] => [
-    {
-      id: 1,
-      sku: 'PROD-001',
-      title: 'Wireless Headphones',
-      description: 'Premium wireless headphones with noise cancellation',
-      price: 2999,
-      compare_price: 3499,
-      cost_price: 1500,
-      stock_quantity: 15,
-      low_stock_alert: 5,
-      category_id: 1,
-      category_name: 'Electronics',
-      brand: 'AudioTech',
-      weight: 0.3,
-      dimensions: '20x15x8 cm',
-      is_featured: true,
-      is_active: true,
-      created_at: '2024-01-01T00:00:00Z',
-      updated_at: '2024-01-15T10:30:00Z',
-      image_url: '/placeholder.jpg',
-      images: ['/placeholder.jpg']
-    },
-    {
-      id: 2,
-      sku: 'PROD-002',
-      title: 'Smartphone Case',
-      description: 'Durable case for latest smartphones',
-      price: 499,
-      compare_price: 699,
-      cost_price: 150,
-      stock_quantity: 3,
-      low_stock_alert: 10,
-      category_id: 2,
-      category_name: 'Accessories',
-      brand: 'CaseMaster',
-      weight: 0.05,
-      dimensions: '16x8x1 cm',
-      is_featured: false,
-      is_active: true,
-      created_at: '2024-01-02T00:00:00Z',
-      updated_at: '2024-01-14T14:20:00Z',
-      image_url: '/placeholder.jpg',
-      images: ['/placeholder.jpg']
-    },
-    {
-      id: 3,
-      sku: 'PROD-003',
-      title: 'Laptop Backpack',
-      description: 'Water-resistant laptop backpack with USB charging port',
-      price: 1299,
-      compare_price: 1599,
-      cost_price: 600,
-      stock_quantity: 25,
-      low_stock_alert: 8,
-      category_id: 3,
-      category_name: 'Bags',
-      brand: 'TravelPro',
-      weight: 0.8,
-      dimensions: '45x30x15 cm',
-      is_featured: true,
-      is_active: true,
-      created_at: '2024-01-03T00:00:00Z',
-      updated_at: '2024-01-13T09:15:00Z',
-      image_url: '/placeholder.jpg',
-      images: ['/placeholder.jpg']
-    }
-  ];
+  // const getMockProducts = (): Product[] => [
+  //   {
+  //     id: 1,
+  //     sku: 'PROD-001',
+  //     title: 'Wireless Headphones',
+  //     description: 'Premium wireless headphones with noise cancellation',
+  //     price: 2999,
+  //     compare_price: 3499,
+  //     cost_price: 1500,
+  //     stock_quantity: 15,
+  //     low_stock_alert: 5,
+  //     category_id: 1,
+  //     category_name: 'Electronics',
+  //     brand: 'AudioTech',
+  //     weight: 0.3,
+  //     dimensions: '20x15x8 cm',
+  //     is_featured: true,
+  //     is_active: true,
+  //     created_at: '2024-01-01T00:00:00Z',
+  //     updated_at: '2024-01-15T10:30:00Z',
+  //     image_url: '/placeholder.jpg',
+  //     images: ['/placeholder.jpg']
+  //   },
+  //   {
+  //     id: 2,
+  //     sku: 'PROD-002',
+  //     title: 'Smartphone Case',
+  //     description: 'Durable case for latest smartphones',
+  //     price: 499,
+  //     compare_price: 699,
+  //     cost_price: 150,
+  //     stock_quantity: 3,
+  //     low_stock_alert: 10,
+  //     category_id: 2,
+  //     category_name: 'Accessories',
+  //     brand: 'CaseMaster',
+  //     weight: 0.05,
+  //     dimensions: '16x8x1 cm',
+  //     is_featured: false,
+  //     is_active: true,
+  //     created_at: '2024-01-02T00:00:00Z',
+  //     updated_at: '2024-01-14T14:20:00Z',
+  //     image_url: '/placeholder.jpg',
+  //     images: ['/placeholder.jpg']
+  //   },
+  //   {
+  //     id: 3,
+  //     sku: 'PROD-003',
+  //     title: 'Laptop Backpack',
+  //     description: 'Water-resistant laptop backpack with USB charging port',
+  //     price: 1299,
+  //     compare_price: 1599,
+  //     cost_price: 600,
+  //     stock_quantity: 25,
+  //     low_stock_alert: 8,
+  //     category_id: 3,
+  //     category_name: 'Bags',
+  //     brand: 'TravelPro',
+  //     weight: 0.8,
+  //     dimensions: '45x30x15 cm',
+  //     is_featured: true,
+  //     is_active: true,
+  //     created_at: '2024-01-03T00:00:00Z',
+  //     updated_at: '2024-01-13T09:15:00Z',
+  //     image_url: '/placeholder.jpg',
+  //     images: ['/placeholder.jpg']
+  //   }
+  // ];
 
   if (loading) {
     return (
@@ -471,11 +482,14 @@ export default function ProductsPage() {
                   <th>Price</th>
                   <th>Stock</th>
                   <th>Status</th>
-                  <th>Actions</th>
+                  <th>Actions{ currentProducts.length}</th>
                 </tr>
               </thead>
               <tbody>
-                {currentProducts.length > 0 ? (
+                {
+                
+                currentProducts.length > 0 ? 
+                (
                   currentProducts.map((product) => {
                     const stockStatus = getStockStatus(product);
                     
@@ -484,7 +498,7 @@ export default function ProductsPage() {
                         <td>
                           <div className="d-flex align-items-center">
                             <img
-                              src={product.image_url || '/placeholder.jpg'}
+                              src={product.images || 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e'}
                               alt={product.title}
                               width={50}
                               height={50}
@@ -596,7 +610,8 @@ export default function ProductsPage() {
                       </Link>
                     </td>
                   </tr>
-                )}
+                )
+              }
               </tbody>
             </table>
           </div>

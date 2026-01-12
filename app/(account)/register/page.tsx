@@ -18,7 +18,7 @@ export default function RegisterPage() {
   });
 
   const [avatar, setAvatar] = useState(null);
-  const [avatarPreview, setAvatarPreview] = useState('/avatar-placeholder.png');
+  const [avatarPreview, setAvatarPreview] = useState('/src/profile.png');
 
   const handleChange = (e:any) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });

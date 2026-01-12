@@ -1,13 +1,31 @@
+'use client';
+
 import Link from 'next/link';
 import Image from 'next/image';
+import { useEffect, useState } from 'react';
 
 export default function HomePage() {
-  const featuredProducts = [
-    { id: 1, name: 'Premium Wireless Headphones', price: '$199.99', discount: '$249.99', image: '/images/headphones.jpg', category: 'Electronics', rating: 4.8 },
-    { id: 2, name: 'Smart Watch Series 5', price: '$299.99', discount: '$349.99', image: '/images/smartwatch.jpg', category: 'Wearables', rating: 4.7 },
-    { id: 3, name: 'Organic Cotton T-Shirt', price: '$29.99', discount: '$39.99', image: '/images/tshirt.jpg', category: 'Fashion', rating: 4.5 },
-    { id: 4, name: 'Designer Backpack', price: '$89.99', discount: '$119.99', image: '/images/backpack.jpg', category: 'Accessories', rating: 4.6 },
-  ];
+  const [pro,setfeaturedProducts] = useState<any[]>([]);
+  const fetchFeaturePro = async () =>{
+    try{
+      const response = await fetch('/api/home')
+      const data = await response.json();
+      console.log('data')
+      setfeaturedProducts(data);
+    
+    }catch{
+
+    }
+  }
+  useEffect(()=>{
+    fetchFeaturePro();
+  },[])
+  // const featuredProducts = [
+  //   { id: 1, name: 'Premium Wireless Headphones', price: '$199.99', discount: '$249.99', image: '/images/headphones.jpg', category: 'Electronics', rating: 4.8 },
+  //   { id: 2, name: 'Smart Watch Series 5', price: '$299.99', discount: '$349.99', image: '/images/smartwatch.jpg', category: 'Wearables', rating: 4.7 },
+  //   { id: 3, name: 'Organic Cotton T-Shirt', price: '$29.99', discount: '$39.99', image: '/images/tshirt.jpg', category: 'Fashion', rating: 4.5 },
+  //   { id: 4, name: 'Designer Backpack', price: '$89.99', discount: '$119.99', image: '/images/backpack.jpg', category: 'Accessories', rating: 4.6 },
+  // ];
 
   const categories = [
     { name: 'Electronics', count: 128, icon: '🖥️', color: 'primary' },
@@ -152,12 +170,21 @@ export default function HomePage() {
           </div>
           
           <div className="row g-4">
-            {featuredProducts.map((product) => (
+            {pro.map((product) => (
               <div className="col-md-6 col-lg-3" key={product.id}>
                 <div className="card product-card h-100 border-0 shadow-sm hover-lift">
                   <div className="position-relative overflow-hidden bg-light" style={{paddingTop: '100%'}}>
                     <div className="position-absolute top-0 start-0 w-100 h-100 d-flex align-items-center justify-content-center">
-                      <span className="text-muted">Product Image</span>
+                        
+                        <div className="position-relative" style={{ height: '200px' }}>
+                          <img
+                            src={product?.images}
+                            alt={product?.name}
+                            className="card-img-top"
+                            style={{ objectFit: 'cover' }}
+                            sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+                          />
+                        </div>
                     </div>
                     <div className="position-absolute top-0 end-0 p-3">
                       <button className="btn btn-outline-secondary btn-sm rounded-circle">

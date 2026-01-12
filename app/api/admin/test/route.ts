@@ -34,47 +34,58 @@ export async function POST(request: NextRequest){
 
     console.log('body',body)
 
-    const categoryId = body.category_id;
-    const description = body.description;
-    const discount_price = body.discount_price;
-    const image_url = body.image_url;
-    const isActive = body.is_active;
-    const is_featured = body.is_featured;
-    const price = body.price;
-    const sku = body.sku;
-    const stock = body.stock;
-    const title = body.title;
-    const slug = 'ghghgh';
+    const categoryId = body?.category_id;
+    const description = body?.description;
+    const discount_price = body?.discount_price;
+    const image_url = body?.image_url;
+    const isActive = body?.is_active;
+    const is_featured = body?.is_featured;
+    const price = body?.price;
+    const sku = body?.sku;
+    const stock = body?.stock;
+    const title = body?.title;
+ 
 
    await query<any[]>(`
-  INSERT INTO products (
-    category_id,
-    description,
-    discount,
-    images,
-    is_active,
-    is_featured,
-    cost_price,
-    sku,
-    stock,
-    slug,
-    title
-  )
-  VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?,?)
-`, [
-  categoryId,
-  description,
-  discount_price,
-  image_url,
-  isActive,
-  is_featured,
-  price,       
-  sku,
-  stock,
-  slug,
-  title
-]);
+    INSERT INTO products (
+      category_id,
+      description,
+      discount,
+      images,
+      is_active,
+      is_featured,
+      cost_price,
+      sku,
+      stock,
+      title
+    )
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?,?)
+    `, [
+      categoryId,
+      description,
+      discount_price,
+      image_url,
+      isActive,
+      is_featured,
+      price,       
+      sku,
+      stock,
+      title
+  ]);
 
-   return NextResponse.json({message:'User created successfully'});
+  return NextResponse.json({message:'User created successfully'});
 
 }
+
+
+
+
+
+
+
+
+
+
+
+
+

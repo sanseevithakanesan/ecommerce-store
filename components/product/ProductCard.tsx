@@ -29,9 +29,12 @@ export default function ProductCard({ product }: ProductCardProps) {
   const isInWishlist = useWishlistStore((state) => 
     state.isInWishlist(product.id)
   );
+  console.log('productCard',product)
 
-  const images = product.images ? JSON.parse(product.images) : [];
-  const imageUrl = images[0] || '/placeholder.jpg';
+  const imageUrl = product?.images && product.images.length > 0
+    ? product.images
+    : 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e';
+
   const discountedPrice = product.price * (1 - product.discount / 100);
 
   const handleAddToCart = () => {
@@ -39,7 +42,8 @@ export default function ProductCard({ product }: ProductCardProps) {
       toast.error('Product is out of stock');
       return;
     }
-
+    
+ 
     addToCart({
       id: product.id,
       title: product.title,
@@ -60,8 +64,9 @@ export default function ProductCard({ product }: ProductCardProps) {
       title: product.title,
       price: product.price,
       discount: product.discount,
-      image: imageUrl,
+      image:imageUrl,
       slug: product.slug,
+      stock:product.stock
     });
 
     toast.success(

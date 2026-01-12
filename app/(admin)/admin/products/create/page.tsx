@@ -24,9 +24,13 @@ interface ProductFormData {
 }
 
 export default function CreateProductPage() {
+  const [uploading,setUploading] = useState(false);
+  const [mainImage, setMainImage] = useState<string>('');
   const router = useRouter();
   const [loading, setLoading] = useState(false);
   const [categories, setCategories] = useState<Category[]>([]);
+
+  
   const [formData, setFormData] = useState<ProductFormData>({
     title: '',
     description: '',
@@ -55,6 +59,30 @@ export default function CreateProductPage() {
     } catch (error) {
       console.error('Error fetching categories:', error);
       toast.error('Failed to load categories');
+    }
+  };
+  const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setUploading(true);
+    
+    try {
+      const storeName = file.name; 
+      const formData = new FormData();
+      formData.append('logo',file);
+      formData.append('name',storeName);
+
+      const res = await fetch('/api/uploadLogo',{method:"POST",body:formData});
+      const data = await res.json();
+      setMainImage(data.logoUrl)
+      setFormData(prev=>({...prev,image_url:data.logoUrl}))
+    
+    } catch (error) {
+      console.error('Error uploading image:', error);
+      alert('Failed to upload image');
+    } finally {
+      setUploading(false);
+      e.target.value = ''; // Reset file input
     }
   };
 
@@ -112,7 +140,7 @@ export default function CreateProductPage() {
       if (response.ok) {
         toast.success('Product created successfully!');
         router.push('/admin/products');
-        router.refresh();
+        // router.refresh();
       } else {
         // toast.error(result.error || 'Failed to create product');
       }
@@ -320,40 +348,47 @@ export default function CreateProductPage() {
                     Media
                   </h6>
                   <div className="mb-3">
-                    <label htmlFor="image_url" className="form-label">
-                      Image URL
-                    </label>
-                    <input
-                      type="url"
-                      id="image_url"
-                      name="image_url"
-                      value={formData.image_url}
-                      onChange={handleChange}
-                      className="form-control"
-                      placeholder="https://example.com/image.jpg"
-                    />
-                    <small className="form-text text-muted">
-                      Provide a direct link to your product image
-                    </small>
-                  </div>
-                  
-                  {/* Image Preview */}
-                  {formData.image_url && (
-                    <div className="mt-3">
-                      <p className="form-label">Image Preview:</p>
-                      <div className="border rounded p-3 text-center">
-                        <img
-                          src={formData.image_url}
-                          alt="Product preview"
-                          className="img-fluid rounded"
-                          style={{ maxHeight: '200px' }}
-                          onError={(e) => {
-                            (e.target as HTMLImageElement).src = 'https://via.placeholder.com/400x300?text=Image+Not+Found';
-                          }}
-                        />
+                    <label className="form-label">Upload Image</label>
+                    <div className="card-body">
+                      <div className="mb-4 text-center">
+                      <label className="form-label">Main Product Image</label>
+                      <div className="border rounded p-3 mb-3">
+                        {mainImage ? (
+                          <img
+                            src={mainImage}
+                            alt="Main product"
+                            className="img-fluid rounded"
+                            style={{ maxHeight: '200px', objectFit: 'contain' }}
+                          />
+                        ) : (
+                          <div className="text-muted py-5">
+                            <i className="bi bi-image display-6 d-block mb-2"></i>
+                            No main image set
+                          </div>
+                        )}
                       </div>
                     </div>
-                  )}
+
+                       {/* Image Upload */}
+                    <div className="mb-4">
+                      <label className="form-label">Upload Image</label>
+                      <input
+                        type="file"
+                        className="form-control"
+                        accept="image/*"
+                        onChange={handleImageUpload}
+                        disabled={uploading}
+                      />
+                      {uploading && (
+                        <div className="text-center mt-2">
+                          <div className="spinner-border spinner-border-sm" role="status">
+                            <span className="visually-hidden">Uploading...</span>
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                    </div>
+                  </div>
                 </div>
               </form>
             </div>

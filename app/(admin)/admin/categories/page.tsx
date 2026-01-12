@@ -19,7 +19,7 @@ interface CategoryFormData {
   name: string;
   description: string;
   slug: string;
-  parent_id: number | null;
+  parentId: number | null;
 }
 
 export default function CategoriesPage() {
@@ -96,7 +96,7 @@ export default function CategoriesPage() {
     name: '',
     description: '',
     slug: '',
-    parent_id: null,
+    parentId: null,
   });
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [submitting, setSubmitting] = useState(false);
@@ -201,7 +201,7 @@ export default function CategoriesPage() {
               body: JSON.stringify(formData)
            });
            if(response.ok){
-            alert('Stock upddate successfully!')
+            alert('category upddate successfully!')
             fetchCategories();
            }
           
@@ -218,7 +218,7 @@ export default function CategoriesPage() {
           })
 
            if(response.ok){
-            alert('Stock created successfully!')
+            alert('category created successfully!')
             fetchCategories();
            }
         }catch{
@@ -246,7 +246,7 @@ export default function CategoriesPage() {
       name: category.name,
       description: category.description,
       slug: category.slug,
-      parent_id: category.parent_id,
+      parentId: category.parent_id,
     });
     setShowModal(true);
   };
@@ -267,14 +267,17 @@ export default function CategoriesPage() {
           body: JSON.stringify(categoryToDelete)
         });
         fetchCategories();
-        alert('Stock delete successfully!')
-        // if(response.ok){
-        // alert('Stock delete successfully!')
-        // fetchCategories();
-        // }
-   
-      setShowDeleteModal(false);
-      setCategoryToDelete(null);
+        
+        if(response.ok){
+          const currentTotal = currentCategories.length-1;
+          const  totalPages = Math.ceil(currentTotal/itemsPerPage)
+          if (currentPage > totalPages) {
+            setCurrentPage(totalPages === 0 ? 1 : totalPages);
+          }
+        
+        }
+        setShowDeleteModal(false);
+        setCategoryToDelete(null);
     } catch (error) {
       console.error('Error deleting category:', error);
       alert('Failed to delete category');
@@ -290,7 +293,7 @@ export default function CategoriesPage() {
       name: '',
       description: '',
       slug: '',
-      parent_id: null,
+      parentId: null,
     });
     setEditingCategory(null);
     setErrors({});
@@ -560,7 +563,7 @@ export default function CategoriesPage() {
                     <select
                       name="parentId"
                       className="form-select"
-                      value={formData.parent_id || ''}
+                      value={formData.parentId || ''}
                       onChange={handleInputChange}
                       disabled={submitting}
                     >

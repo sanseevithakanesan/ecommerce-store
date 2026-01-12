@@ -144,6 +144,7 @@ export default function EditProductPage() {
       const res = await fetch('/api/uploadLogo',{method:"POST",body:formData});
       const data = await res.json();
       setMainImage(data.logoUrl)
+      setFormData(prev=>({...prev,images:data.logoUrl}))
     
     } catch (error) {
       console.error('Error uploading image:', error);

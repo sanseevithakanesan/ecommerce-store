@@ -25,21 +25,8 @@ export default function WishlistPage() {
     toast.success(`${title} removed from wishlist`);
   };
 
-  const handleAddToCart = (item: any) => {
-    addToCart({
-      id: item.id,
-      title: item.title,
-      price: item.price,
-      discount: item.discount,
-      image: item.image,
-      quantity: 1,
-      stock: 10, // Default stock since we don't have it in wishlist
-      slug: item.slug,
-    });
-    toast.success(`${item.title} added to cart`);
-  };
-
   const handleMoveAllToCart = () => {
+    console.log('wishlistItems',wishlistItems)
     wishlistItems.forEach(item => {
       addToCart({
         id: item.id,
@@ -48,7 +35,7 @@ export default function WishlistPage() {
         discount: item.discount,
         image: item.image,
         quantity: 1,
-        stock: 10,
+        stock: item.stock,
         slug: item.slug,
       });
     });
@@ -104,7 +91,6 @@ export default function WishlistPage() {
       ) : (
         <>
           <div className="row">
-            {/* Wishlist Items */}
             <div className="col-lg-9">
               <div className="card border-0 shadow-sm">
                 <div className="card-body">
@@ -145,16 +131,11 @@ export default function WishlistPage() {
                                       />
                                     )}
                                   </div>
-                                  <div>
-                                    <Link
-                                      href={`/products/${item.slug}`}
-                                      className="text-decoration-none text-dark"
-                                    >
-                                      <h6 className="mb-1">{item.title}</h6>
-                                    </Link>
+                                  <div className='ms-2'>
+                                     <h6 className="mb-1">{item.title}</h6>
                                     <button
                                       onClick={() => toggleWishlist(item)}
-                                      className="btn btn-sm btn-outline-danger mt-2"
+                                      className="btn btn-sm btn-outline-danger mt-2 p-2"
                                     >
                                       <FaHeart className="me-1" />
                                       Remove
@@ -186,7 +167,7 @@ export default function WishlistPage() {
                               <td>
                                 <div className="d-flex gap-2">
                                   <button
-                                    onClick={() => handleAddToCart(item)}
+                                    onClick={handleMoveAllToCart}
                                     className="btn btn-primary btn-sm"
                                   >
                                     <FaShoppingCart className="me-1" />
@@ -274,7 +255,7 @@ export default function WishlistPage() {
             </div>
           </div>
 
-          {/* Recommendations */}
+          
           <div className="mt-5">
             <div className="d-flex justify-content-between align-items-center mb-4">
               <h3 className="fw-bold">You might also like</h3>
@@ -284,7 +265,6 @@ export default function WishlistPage() {
             </div>
             
             <div className="row g-4">
-              {/* Placeholder for recommended products */}
               <div className="col-md-3">
                 <div className="card border-0 shadow-sm">
                   <div className="card-body text-center">
