@@ -3,6 +3,8 @@
 import { useState, useEffect } from 'react';
 import { useSession } from 'next-auth/react';
 import { useRouter } from 'next/navigation';
+import Link from 'next/link';
+
 import {
   FaBox,
   FaShoppingCart,
@@ -22,7 +24,7 @@ import {
   Legend,
   ArcElement,
 } from 'chart.js';
-import { Line, Bar, Doughnut } from 'react-chartjs-2';
+import { Line, Doughnut } from 'react-chartjs-2';
 
 ChartJS.register(
   CategoryScale,
@@ -183,8 +185,6 @@ type revenueChartData = {
         totalUsers: dashboardResult.totalUsers?.[0]?.totalUser ?? 0, 
         lowStockCount: dashboardResult.lowStockCount?.[0]?.low_stock_alert ?? 0,
       }) 
-      console.log(dashboardResult)
-      //setStats(dashboardResult);
     } catch (error) {
       console.error('Error fetching dashboard data:', error);
     } finally {
@@ -333,9 +333,9 @@ type revenueChartData = {
             <div className="card-body">
               <div className="d-flex justify-content-between align-items-center mb-3">
                 <h5 className="card-title mb-0">Recent Orders</h5>
-                <a href="/admin/orders" className="btn btn-sm btn-outline-primary">
+                <Link href="/admin/orders" className="btn btn-sm btn-outline-primary">
                   View All
-                </a>
+                </Link>
               </div>
               
               <div className="table-responsive">
@@ -354,12 +354,7 @@ type revenueChartData = {
                     {recentOrders.map((order) => (
                       <tr key={order.order_id}>
                         <td>
-                          <a 
-                            href={`/admin/orders/${order.order_id}`}
-                            className="text-decoration-none"
-                          >
-                            {order.order_number}
-                          </a>
+                          {order.order_number}
                         </td>
                         <td>{order.user.name}</td>
                         <td>₹{order.order_total}</td>
@@ -383,9 +378,9 @@ type revenueChartData = {
             <div className="card-body">
               <div className="d-flex justify-content-between align-items-center mb-3">
                 <h5 className="card-title mb-0">Low Stock Alert</h5>
-                <a href="/admin/stock" className="btn btn-sm btn-outline-danger">
+                <Link href="/admin/stock" className="btn btn-sm btn-outline-danger">
                   Manage Stock
-                </a>
+                </Link>
               </div>
               
               <div className="list-group">

@@ -26,7 +26,6 @@ export default function WishlistPage() {
   };
 
   const handleMoveAllToCart = () => {
-    console.log('wishlistItems',wishlistItems)
     wishlistItems.forEach(item => {
       addToCart({
         id: item.id,

@@ -23,60 +23,6 @@ interface CategoryFormData {
 }
 
 export default function CategoriesPage() {
-  // // Mock data - you'll replace this with real database data later
-  // const mockCategories: Category[] = [
-  //   {
-  //     id: 1,
-  //     name: 'Electronics',
-  //     description: 'Electronic devices and accessories',
-  //     slug: 'electronics',
-  //     parentId: null,
-  //     productCount: 24,
-  //     createdAt: '2024-01-15T10:30:00Z',
-  //     updatedAt: '2024-01-15T10:30:00Z',
-  //   },
-  //   {
-  //     id: 2,
-  //     name: 'Clothing',
-  //     description: 'Apparel and fashion items',
-  //     slug: 'clothing',
-  //     parentId: null,
-  //     productCount: 15,
-  //     createdAt: '2024-01-16T14:20:00Z',
-  //     updatedAt: '2024-01-16T14:20:00Z',
-  //   },
-  //   {
-  //     id: 3,
-  //     name: 'Laptops',
-  //     description: 'Portable computers',
-  //     slug: 'laptops',
-  //     parentId: 1,
-  //     productCount: 12,
-  //     createdAt: '2024-01-17T09:15:00Z',
-  //     updatedAt: '2024-01-17T09:15:00Z',
-  //   },
-  //   {
-  //     id: 4,
-  //     name: 'Mobile Phones',
-  //     description: 'Smartphones and accessories',
-  //     slug: 'mobile-phones',
-  //     parentId: 1,
-  //     productCount: 18,
-  //     createdAt: '2024-01-18T11:45:00Z',
-  //     updatedAt: '2024-01-18T11:45:00Z',
-  //   },
-  //   {
-  //     id: 5,
-  //     name: 'Books',
-  //     description: 'Books, magazines, and publications',
-  //     slug: 'books',
-  //     parentId: null,
-  //     productCount: 8,
-  //     createdAt: '2024-01-19T13:20:00Z',
-  //     updatedAt: '2024-01-19T13:20:00Z',
-  //   },
-  // ];
-
   // States
   const [categories, setCategories] = useState<Category[]>([]);
   const [loading, setLoading] = useState(false);

@@ -6,7 +6,7 @@ import { useRouter } from 'next/navigation';
 import { useSession } from 'next-auth/react';
 import { useCartStore } from '@/store/cartStore';
 import { formatPrice } from '@/lib/utils';
-// Add this to your imports in checkout/page.tsx
+
 
 import { 
   FaMapMarkerAlt, 
@@ -32,7 +32,7 @@ export default function CheckoutPage() {
       city: '',
       state: '',
       postalCode: '',
-      country: 'India',
+      country: 'SriLanka',
     },
     shippingMethod: 'standard',
     paymentMethod: 'cod',
@@ -278,7 +278,7 @@ export default function CheckoutPage() {
 
   return (
     <div className="container py-4">
-      <h1 className="mb-4">Checkout</h1>
+      <h3 className="mb-4">Checkout</h3>
       
       {/* Checkout Steps */}
       <div className="card border-0 shadow-sm mb-4">

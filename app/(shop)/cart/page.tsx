@@ -8,12 +8,10 @@ import { formatPrice } from '@/lib/utils';
 import { FaTrash, FaPlus, FaMinus, FaShoppingBag } from 'react-icons/fa';
 import toast from 'react-hot-toast';
 
-// Helper function to safely extract image URL
+
 const getSafeImageUrl = (imageData: any): string => {
   try {
-    // If it's already a string URL
     if (typeof imageData === 'string') {
-      // Check if it's a JSON string
       if (imageData.startsWith('[') || imageData.startsWith('{')) {
         const parsed = JSON.parse(imageData);
         if (Array.isArray(parsed) && parsed.length > 0) {
@@ -23,22 +21,18 @@ const getSafeImageUrl = (imageData: any): string => {
           return parsed;
         }
       }
-      // Check if it's a valid URL
       if (imageData.startsWith('http://') || imageData.startsWith('https://')) {
         return imageData;
       }
-      // Check if it's a relative path
       if (imageData.startsWith('/')) {
         return imageData;
       }
     }
-    
-    // If it's an array
+
     if (Array.isArray(imageData) && imageData.length > 0) {
       return imageData[0];
     }
-    
-    // Default placeholder
+
     return '/placeholder.jpg';
   } catch (error) {
     console.error('Error parsing image URL:', error);
@@ -83,7 +77,6 @@ export default function CartPage() {
     }
 
     try {
-      // Simulate coupon validation
       toast.error('Coupon functionality not implemented yet');
     } catch (error) {
       toast.error('Failed to apply coupon');
@@ -138,8 +131,7 @@ export default function CartPage() {
 
   return (
     <div className="container py-4">
-      <h1 className="mb-4">Shopping Cart</h1>
-      
+      <h3 className="mb-4">Shopping Cart</h3>
       <div className="row">
         <div className="col-lg-8">
           <div className="card border-0 shadow-sm mb-4">
@@ -189,7 +181,7 @@ export default function CartPage() {
                                   href={`/products/${item.slug}`}
                                   className="text-decoration-none text-dark"
                                 >
-                                  <h6 className="mb-1">{item.title}</h6>
+                                  <h6 className="mb-1 ms-2">{item.title}</h6>
                                 </Link>
                                 {item.stock <= 5 && item.stock > 0 && (
                                   <small className="text-warning">
@@ -284,7 +276,7 @@ export default function CartPage() {
           </div>
         </div>
 
-        <div className="col-lg-4">
+        <div className="col-lg-4 mt-5">
           <div className="card border-0 shadow-sm sticky-top" style={{ top: '20px' }}>
             <div className="card-body">
               <h5 className="card-title mb-4">Order Summary</h5>
@@ -363,7 +355,6 @@ export default function CartPage() {
                     </small>
                   </div>
                 )}
-
                 <hr />
 
                 <div className="d-flex justify-content-between fw-bold fs-5">
@@ -377,7 +368,7 @@ export default function CartPage() {
               <div className="d-grid gap-2">
                 <Link
                   href="/checkout"
-                  className="btn btn-primary btn-lg"
+                  className="btn btn-success btn-lg"
                 >
                   Proceed to Checkout
                 </Link>
